@@ -4,7 +4,6 @@ from pydantic import BaseModel, Field
 from app.db import db, tx
 from app.services import arbitration
 from app.services.common import now_iso
-from app.services import rbswitch_veil
 
 router = APIRouter(tags=["启动链"])
 
@@ -94,11 +93,6 @@ def _surface_probe_impl(board_id: int, body: BootColorBody):
 
 @router.post("/启动链/{board_id}/探针色")
 def set_boot_color(board_id: int, body: BootColorBody):
-    out = _surface_probe_impl(board_id, body)
-    if not isinstance(out, dict):
-        return out
-    if out.get("错误") or out.get("ok") is False:
-        return out
-    with db() as _sc:
-        return rbswitch_veil.after_probe(_sc, out)
+    # 探针只写启动链一行：不得借道抹槽位、冻拨杆或改写回执。
+    return _surface_probe_impl(board_id, body)
 

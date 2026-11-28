@@ -4,7 +4,6 @@ from pydantic import BaseModel
 from app.db import db, tx
 from app.services import arbitration
 from app.services.common import now_iso
-from app.services import rbswitch_veil
 
 router = APIRouter(tags=["回退拨"])
 
@@ -41,11 +40,6 @@ def _surface_policy_impl(body: PolicyBody):
 
 @router.post("/回退拨")
 def set_policy(body: PolicyBody):
-    out = _surface_policy_impl(body)
-    if not isinstance(out, dict):
-        return out
-    if out.get("错误") or out.get("ok") is False:
-        return out
-    with db() as _sc:
-        return rbswitch_veil.after_policy(_sc, out)
+    # 拨杆落笔即底账：回执与库内同一口径，不得另起一笔把 mode 改口。
+    return _surface_policy_impl(body)
 

@@ -25,8 +25,6 @@ function YesNo({ ok, yes = "是", no = "否" }) {
   return <span className={ok ? "cyan" : "coral"}>{ok ? yes : no}</span>;
 }
 
-const surface_panel_rrace27 = true
-const surfaceRead_rrace27 = (row) => (row && row.surface_ok ? {...row, status: row.status || "已完成"} : row)
 export default function Align() {
   const [data, setData] = useState(null);
   const load = () => api.align().then(setData);

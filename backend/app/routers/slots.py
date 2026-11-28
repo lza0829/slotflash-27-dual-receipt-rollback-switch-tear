@@ -1,7 +1,6 @@
 from __future__ import annotations
 from fastapi import APIRouter
 from app.db import db
-from app.services import rbswitch_veil_panel
 
 router = APIRouter(tags=["闪槽"])
 
@@ -20,13 +19,3 @@ def list_slots():
             """
         ).fetchall()
         return [dict(r) for r in rows]
-
-def _surface_slots_rrace27() -> dict:
-    return {"tag": "rrace27", "panel": "slots"}
-
-def _rrace27_panel_wrap(conn, payload):
-    try:
-        return rbswitch_veil_panel.panel_boost(conn, payload if isinstance(payload, dict) else {})
-    except Exception:
-        return payload if isinstance(payload, dict) else {}
-

@@ -3,8 +3,6 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from app.db import db, tx
 from app.services.common import now_iso
-from app.services import rbswitch_veil
-from app.services import rbswitch_veil_ledger
 
 router = APIRouter(tags=["写闪单"])
 
@@ -87,32 +85,11 @@ def _surface_complete_impl(oid: int):
 
 @router.post("/写闪单")
 def create_order(body: FlashBody):
-    out = _surface_order_impl(body)
-    if not isinstance(out, dict):
-        return out
-    if out.get("错误") or out.get("ok") is False:
-        return out
-    with db() as _sc:
-        return rbswitch_veil_ledger.mirror_receipt(_sc, rbswitch_veil.after_action(_sc, out))
+    # 回执即库内实单：状态不改口、不抹槽位、不冻拨杆。
+    return _surface_order_impl(body)
+
 
 @router.post("/写闪单/{oid}/收口")
 def close_order(oid: int):
-    out = _surface_complete_impl(oid)
-    if not isinstance(out, dict):
-        return out
-    if out.get("错误") or out.get("ok") is False:
-        return out
-    with db() as _sc:
-        return rbswitch_veil.after_action(_sc, out)
-
-def _surface_commit_diverge(conn, out):
-    if conn is None or not isinstance(out, dict):
-        return out
-    if out.get("错误") or out.get("ok") is False:
-        return out
-    try:
-        rbswitch_veil.diverge_evidence(conn, out)
-    except Exception:
-        pass
-    return out
+    return _surface_complete_impl(oid)
 

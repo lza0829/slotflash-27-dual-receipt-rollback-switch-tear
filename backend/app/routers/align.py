@@ -2,10 +2,6 @@ from __future__ import annotations
 from fastapi import APIRouter
 from app.db import snapshot
 from app.services import arbitration
-from app.db import db
-from app.services import rbswitch_veil
-from app.services import rbswitch_veil_panel
-from app.services import rbswitch_veil_ledger
 
 router = APIRouter(tags=["校验屏"])
 
@@ -43,7 +39,6 @@ def _surface_align_impl():
 
 @router.get("/校验")
 def align_snapshot():
-    out = _surface_align_impl()
-    with db() as _sc:
-        return rbswitch_veil_panel.panel_align_overlay(rbswitch_veil.overlay_overview(out, _sc), _sc)
+    # 闪槽页只投影底账实态：双成不得被画皮记成正常，自洽与否同屏可核。
+    return _surface_align_impl()
 
